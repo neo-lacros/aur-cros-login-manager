@@ -1,0 +1,32 @@
+diff --git a/BUILD.gn b/BUILD.gn
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -147,7 +147,6 @@
+     "bootstat",
+     "installattributes",
+     "policy",
+-    "vpd",
+   ]
+   deps = [
+     ":arc_manager-adaptors",
+diff --git a/session_manager_impl.cc b/session_manager_impl.cc
+--- a/session_manager_impl.cc
++++ b/session_manager_impl.cc
+@@ -53,7 +53,6 @@
+ #include <libcrossystem/crossystem.h>
+ #include <libpasswordprovider/password.h>
+ #include <libpasswordprovider/password_provider.h>
+-#include <vpd/vpd.h>
+ 
+ #include "bindings/chrome_device_policy.pb.h"
+ #include "bindings/device_management_backend.pb.h"
+@@ -1431,8 +1430,7 @@
+                                          const std::string& in_data) {
+   std::map<std::string, std::string> params;
+ 
+-  vpd::Vpd vpd;
+-  const auto ro_vpd = vpd.GetValues(vpd::VpdRo);
++  const std::map<std::string, std::string> ro_vpd;
+ 
+   if (!DeviceIdentifierGenerator::ParseMachineInfo(in_data, ro_vpd, &params)) {
+     *error = CreateError(dbus_error::kInitMachineInfoFail, "Parse failure.");
