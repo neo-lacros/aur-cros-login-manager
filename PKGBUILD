@@ -44,8 +44,7 @@ makedepends=(
   'ninja'
   'pkgconf'
   'protobuf'
-  'python'
-)
+  'python' 'cros-protofiles' )
 options=('!lto')
 
 _local_src_dir=""
@@ -124,6 +123,16 @@ build() {
   export CXX=clang++
   export AR=llvm-ar
   export PKG_CONFIG_IGNORE_CONFLICTS=1
+  # libc++ no longer includes <cstring>/<cstdint> transitively.
+  export CXXFLAGS="${CXXFLAGS:-} -include cstring -include cstdint"
+  # Upstream also includes <cros_config/cros_config.h>; the Arch layout of
+  # libcros_config only ships chromeos-config/libcros_config/, so mirror it.
+  mkdir -p "${srcdir}/compat-include/cros_config"
+  local _h
+  for _h in /usr/include/chromeos/chromeos-config/libcros_config/*.h; do
+    [[ -e "${_h}" ]] && ln -sf "${_h}" "${srcdir}/compat-include/cros_config/"
+  done
+  export CXXFLAGS="${CXXFLAGS} -I${srcdir}/compat-include"
 
   platform2-arch-build \
     --pkg login_manager \
